@@ -1,2 +1,11 @@
+#npm deps
 node_modules/
+
+# database backup
+db-bkp/
+
+#env files
 .env
+.env.local
+.env.prod
+.env.dev
