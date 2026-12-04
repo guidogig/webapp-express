@@ -5,7 +5,7 @@ export const tournamentsRouter = express.Router();
 
 tournamentsRouter.get("/", async (req, res) => {
   const [results] = await connection.query("select * from tournaments");
-
+  //todo: per ogni torneo il numero di iscritti e nome/cognome del primo classificato
   res.json(results);
 });
 
