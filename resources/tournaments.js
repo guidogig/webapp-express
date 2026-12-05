@@ -4,9 +4,27 @@ import { connection } from "../db.js";
 export const tournamentsRouter = express.Router();
 
 tournamentsRouter.get("/", async (req, res) => {
-  const [results] = await connection.query("select * from tournaments");
-  //todo: per ogni torneo il numero di iscritti e nome/cognome del primo classificato
-  res.json(results);
+  try {
+    const [results] = await connection.query(`
+      SELECT
+        t.*,
+        CONCAT (p.name, ' ', p.surname) AS winner
+      FROM tournaments t
+      LEFT JOIN registrations r
+        ON r.tournament_id = t.id
+        AND r.ranking = 1
+        AND r.deleted = 0
+      LEFT JOIN players p
+        ON p.id = r.player_id
+        AND p.deleted = 0
+      WHERE t.deleted = 0`);
+
+    // in alternativa a questo .map(), nella query COALESCE(CONCAT (p.name, ' ', p.surname), '-') AS winner così lavora solo il db
+    const tournaments = results.map(result => (result.winner === null ? { ...result, winner: "-" } : result));
+    res.json(tournaments);
+  } catch (err) {
+    res.status(500).json({ error: "Error fetching tournaments" });
+  }
 });
 
 tournamentsRouter.get("/:id", async (req, res) => {

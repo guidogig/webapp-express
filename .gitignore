@@ -2,7 +2,7 @@
 node_modules/
 
 # database backup
-db-bkp/
+
 
 #env files
 .env
