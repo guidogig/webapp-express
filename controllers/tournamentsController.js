@@ -1,9 +1,7 @@
-import express from "express";
 import { connection } from "../db.js";
 
-export const tournamentsRouter = express.Router();
-
-tournamentsRouter.get("/", async (req, res) => {
+// index
+export const index = async (req, res) => {
   try {
     const sql = `
       SELECT  t.*, COALESCE(CONCAT(p.name, ' ', p.surname), '-') AS winner
@@ -19,13 +17,14 @@ tournamentsRouter.get("/", async (req, res) => {
     console.log("Error fetching tournaments", err);
     res.status(500).json({ error: "Error fetching tournaments" });
   }
-});
+};
 
-tournamentsRouter.get("/:id", async (req, res) => {
+// show
+export const show = async (req, res) => {
   const id = Number(req.params.id);
 
   if (Number.isNaN(id)) {
-    res.status(400).json({ error: "invalid param id" });
+    res.status(400).json({ error: "Invalid param id" });
     return;
   }
 
@@ -52,7 +51,7 @@ tournamentsRouter.get("/:id", async (req, res) => {
 
     res.json({ ...tournament, registrations: registrationsResults });
   } catch (err) {
-    console.log("Error fetching tournament", err);
-    res.status(500).json({ error: "Error fetching tournament" });
+    console.log("Error fetching tournament detail", err);
+    res.status(500).json({ error: "Error fetching tournament detail" });
   }
-});
+};
