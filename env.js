@@ -1,4 +1,4 @@
-const { SERVE_PORT, DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME } = process.env;
+const { SERVE_PORT, DB_HOST, DB_PORT, DB_USER, DB_PASSWORD, DB_NAME, FE_ORIGIN } = process.env;
 const quit = message => {
   console.error(message);
   process.exit(1);
@@ -46,6 +46,10 @@ if (DB_NAME === null || DB_NAME === undefined) {
   quit("variable DB_NAME missing");
 }
 
+//FE_ORIGIN
+if (FE_ORIGIN === null || FE_ORIGIN === undefined) {
+  quit("variable FE_ORIGIN missing");
+}
 export const env = {
   SERVE_PORT: servePort,
   DB_HOST,
@@ -53,4 +57,5 @@ export const env = {
   DB_USER,
   DB_PASSWORD,
   DB_NAME,
+  FE_ORIGIN,
 };
