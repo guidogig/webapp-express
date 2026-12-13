@@ -1,5 +1,5 @@
 import express from "express";
-import cors from "cors";
+//import cors from "cors";
 import { env } from "./env.js";
 import { tournamentsRouter } from "./routers/tournamentsRouter.js";
 import { errorHandler, notFound } from "./middlewares/utilityMiddlewares.js";
@@ -9,7 +9,7 @@ const port = env.SERVE_PORT;
 
 app.use(express.static("public"));
 
-app.use(cors({ origin: env.FE_ORIGIN }));
+//app.use(cors({ origin: env.FE_ORIGIN }));
 
 app.use("/tournaments", tournamentsRouter);
 
