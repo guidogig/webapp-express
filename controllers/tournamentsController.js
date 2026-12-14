@@ -8,7 +8,8 @@ export const index = async (req, res) => {
       FROM tournaments t
       LEFT JOIN registrations r ON r.tournament_id = t.id AND r.ranking = 1 AND r.deleted = 0
       LEFT JOIN players p ON p.id = r.player_id AND p.deleted = 0
-      WHERE t.deleted = 0`;
+      WHERE t.deleted = 0
+      ORDER BY t.starts_at DESC`;
 
     const [results] = await connection.query(sql);
 
