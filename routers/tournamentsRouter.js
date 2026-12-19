@@ -9,4 +9,7 @@ tournamentsRouter.get("/", tournamentsController.index);
 //show dettaglio torneo
 tournamentsRouter.get("/:id", tournamentsController.show);
 
+//inserimento registrazione torneo esistente
+tournamentsRouter.post("/:id/registrations", tournamentsController.postRegistration);
+
 export { tournamentsRouter };

@@ -1,6 +1,6 @@
 import { connection } from "../db.js";
 
-// index
+// INDEX
 export const index = async (req, res) => {
   try {
     const sql = `
@@ -17,10 +17,11 @@ export const index = async (req, res) => {
   } catch (err) {
     console.log("Error fetching tournaments", err);
     res.status(500).json({ error: "Error fetching tournaments" });
+    return;
   }
 };
 
-// show
+// SHOW
 export const show = async (req, res) => {
   const id = Number(req.params.id);
 
@@ -46,7 +47,7 @@ export const show = async (req, res) => {
       SELECT r.id AS registration_id, r.player_id, COALESCE(p.name, '-') AS name, COALESCE(p.surname, '-') AS surname, r.ranking, r.wins, r.losses, r.draws, r.deck_id 
       FROM registrations r 
       LEFT JOIN players p ON r.player_id = p.id AND p.deleted = 0
-      WHERE r.tournament_id = ? AND r.deleted = 0`;
+      WHERE r.tournament_id = ? AND r.deleted = 0 ORDER BY r.ranking IS NULL ASC, r.ranking ASC`;
 
     const [registrationsResults] = await connection.query(sql, [id]);
 
@@ -54,5 +55,57 @@ export const show = async (req, res) => {
   } catch (err) {
     console.log("Error fetching tournament detail", err);
     res.status(500).json({ error: "Error fetching tournament detail" });
+    return;
   }
+};
+
+// POST REGISTRATIONS
+export const postRegistration = async (req, res) => {
+  const tournament_id = Number(req.params.id);
+  const { player_id, ranking, wins, losses, draws } = req.body;
+
+  if (Number.isNaN(tournament_id)) {
+    res.status(400).json({ error: "Invalid param id" });
+    return;
+  }
+
+  const requestFields = [
+    ["player_id", player_id],
+    ["ranking", ranking],
+    ["wins", wins],
+    ["losses", losses],
+    ["draws", draws],
+  ];
+
+  for (const [field, value] of requestFields) {
+    if (field === "ranking" && value === null) {
+      continue;
+    }
+    if (typeof value !== "number" || Number.isNaN(value)) {
+      res.status(400).json({ error: `${field} must be a number` });
+      return;
+    }
+    if (!Number.isInteger(value)) {
+      res.status(400).json({ error: `${field} must be an integer` });
+      return;
+    }
+    if (value < 0) {
+      res.status(400).json({ error: `${field} must be a positive integer` });
+      return;
+    }
+  }
+
+  const sql = "INSERT INTO registrations (tournament_id, player_id, ranking, wins, losses, draws) VALUES (?,?,?,?,?,?)";
+
+  let id;
+
+  try {
+    [{ insertId: id }] = await connection.query(sql, [tournament_id, player_id, ranking, wins, losses, draws]);
+  } catch (err) {
+    console.log("Error inserting registration", err);
+    res.status(500).json({ error: "Error inserting registration" });
+    return;
+  }
+
+  res.status(201).json({ id, tournament_id, player_id, ranking, wins, losses, draws });
 };

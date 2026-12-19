@@ -8,6 +8,7 @@ const app = express();
 const port = env.SERVE_PORT;
 
 app.use(express.static("public"));
+app.use(express.json());
 
 //app.use(cors({ origin: env.FE_ORIGIN }));
 
