@@ -1,7 +1,7 @@
 import { connection } from "../db.js";
 
-// INDEX
-export const index = async (req, res) => {
+// INDEX TORNEI
+export const indexTournaments = async (req, res) => {
   try {
     const sql = `
       SELECT  t.*, COALESCE(CONCAT(p.name, ' ', p.surname), '-') AS winner
@@ -21,8 +21,8 @@ export const index = async (req, res) => {
   }
 };
 
-// SHOW
-export const show = async (req, res) => {
+// SHOW TORNEO
+export const showTournament = async (req, res) => {
   const id = Number(req.params.id);
 
   if (Number.isNaN(id)) {
@@ -59,11 +59,12 @@ export const show = async (req, res) => {
   }
 };
 
-// POST REGISTRATIONS
+// POST REGISTRATION
 export const postRegistration = async (req, res) => {
+  //ranking = 0 deve essere convertito a null
+  const { player_id, ranking: submittedRanking, wins, losses, draws } = req.body;
+  const ranking = submittedRanking === 0 ? null : submittedRanking;
   const tournament_id = Number(req.params.id);
-  const { player_id, ranking, wins, losses, draws } = req.body;
-
   if (Number.isNaN(tournament_id)) {
     res.status(400).json({ error: "Invalid param id" });
     return;
@@ -96,9 +97,7 @@ export const postRegistration = async (req, res) => {
   }
 
   const sql = "INSERT INTO registrations (tournament_id, player_id, ranking, wins, losses, draws) VALUES (?,?,?,?,?,?)";
-
   let id;
-
   try {
     [{ insertId: id }] = await connection.query(sql, [tournament_id, player_id, ranking, wins, losses, draws]);
   } catch (err) {
@@ -108,4 +107,16 @@ export const postRegistration = async (req, res) => {
   }
 
   res.status(201).json({ id, tournament_id, player_id, ranking, wins, losses, draws });
+};
+
+//SELECT PLAYERS PER FORM
+export const selectPlayers = async (req, res) => {
+  try {
+    const sql = `SELECT id, CONCAT(name, ' ', surname) AS name_surname FROM players WHERE deleted = 0`;
+    const [results] = await connection.query(sql);
+    res.send(results);
+  } catch (err) {
+    console.log("Error fetching players", err);
+    res.status(500).json({ error: "Error fetching players" });
+  }
 };
